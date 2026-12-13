@@ -2,3 +2,4 @@ base_vectorielle/
 etics.db
 __pycache__/
 .ipynb_checkpoints/
+contrats/*.pdf
