@@ -1,4 +1,5 @@
 """Réglages du projet ETICS : chemins, modèles, catégories et barème de toxicité."""
+import os
 from pathlib import Path
 
 # Chemins (calculés depuis l'emplacement de ce fichier : le projet marche quel que soit le dossier courant)
@@ -14,7 +15,9 @@ BASE_VECTORIELLE = RACINE / "base_vectorielle"
 
 # Modèles (via Ollama)
 OLLAMA_URL = "http://localhost:11434"
-MODELE_LLM = "qwen2.5:7b"          # sur un PC modeste : "qwen2.5:3b"
+MODELE_LLM = os.getenv("ETICS_MODELE", "qwen2.5:3b")   # "qwen2.5:7b" pour comparer
+UTILISER_RAG = os.getenv("ETICS_RAG", "1") == "1"       # ETICS_RAG=0 : LLM sans références juridiques
+UTILISER_PREFILTRE = os.getenv("ETICS_PREFILTRE", "1") == "1"
 MODELE_EMBEDDING = "bge-m3"
 OPTIONS_LLM = {"temperature": 0, "num_ctx": 8192}
 
@@ -44,4 +47,5 @@ MOTS_CLES_RISQUE = [
     "modifi", "tarif", "frais", "commission", "résili", "clôtur", "responsab",
     "pénalit", "indemnit", "à tout moment", "sans préavis", "données", "personnel",
     "unilatéral", "exclu", "suspend", "prélev", "intérêt",
+    "renonc", "conditions en vigueur", "partenaire", "consent", "pénal", "sanction",
 ]

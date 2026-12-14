@@ -5,7 +5,8 @@ les références juridiques les plus proches (RAG) et la clause à juger.
 """
 import csv
 
-from config import CATEGORIES, FICHIER_EXEMPLES, MODELE_LLM, POINTS
+from config import (CATEGORIES, FICHIER_EXEMPLES, MODELE_LLM, MOTS_CLES_RISQUE, POINTS,
+                    UTILISER_PREFILTRE, UTILISER_RAG)
 from indexation import rechercher_references
 from ollama_client import chat_json
 
@@ -77,8 +78,23 @@ def valider(brut: dict, ids_references: list[str]) -> dict:
     }
 
 
+LONGUEUR_MIN = 60   # en dessous : simple titre ou phrase banale
+
+
+def peut_etre_toxique(texte: str) -> bool:
+    """Préfiltre rapide : écarte les clauses trop courtes ou sans aucun mot à risque."""
+    t = texte.lower()
+    return len(t) >= LONGUEUR_MIN and any(m in t for m in MOTS_CLES_RISQUE)
+
+
+RESULTAT_ECARTE = {"toxique": False, "categorie": "aucune", "gravite": "aucune", "points": 0,
+                   "justification": "Écartée par le préfiltre (aucun mot à risque).", "references": []}
+
+
 def classer_clause(texte: str, exemples: list[dict] | None = None) -> dict:
-    references = rechercher_references(texte)
+    if UTILISER_PREFILTRE and not peut_etre_toxique(texte):
+        return dict(RESULTAT_ECARTE)
+    references = rechercher_references(texte) if UTILISER_RAG else []
     exemples = charger_exemples() if exemples is None else exemples
     brut = chat_json(SYSTEME, construire_message(texte, references, exemples))
     return valider(brut, [r["id"] for r in references])
