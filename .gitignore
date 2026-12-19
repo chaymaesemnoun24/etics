@@ -3,3 +3,5 @@ etics.db
 __pycache__/
 .ipynb_checkpoints/
 contrats/*.pdf
+venv/
+*.db
