@@ -45,8 +45,19 @@ def etape_decouper(refaire=False):
         print(f"{f.name} : {len(clauses)} clauses")
 
 
-def etape_classer(limite=None, contrat=None, refaire=False):
+def ids_echantillon():
+    """Identifiants des clauses de annotations/a_annoter.csv (l'échantillon annoté)."""
+    chemin = DOSSIER_ANNOTATIONS / "a_annoter.csv"
+    with open(chemin, encoding="utf-8-sig", newline="") as f:
+        return {ligne["clause_id"] for ligne in csv.DictReader(f, delimiter=";")}
+
+
+def etape_classer(limite=None, contrat=None, refaire=False, echantillon=False):
     clauses = base.clauses_a_classer(contrat, refaire)
+    if echantillon:
+        ids = ids_echantillon()
+        clauses = [c for c in clauses if c["id"] in ids]
+        print(f"Échantillon annoté : {len(clauses)} clauses à classer sur {len(ids)}")
     if limite:
         clauses = clauses[:limite]
     if not clauses:
@@ -106,6 +117,8 @@ if __name__ == "__main__":
     p.add_argument("--contrat", help="ne traiter qu'un contrat (nom du fichier sans extension)")
     p.add_argument("--n", type=int, default=200, help="nombre de clauses à annoter")
     p.add_argument("--refaire", action="store_true", help="refaire même ce qui est déjà fait")
+    p.add_argument("--echantillon", action="store_true",
+                   help="ne classer que les clauses de annotations/a_annoter.csv (évaluation)")
     a = p.parse_args()
 
     if a.etape == "references":
@@ -115,7 +128,7 @@ if __name__ == "__main__":
     elif a.etape == "annoter":
         etape_annoter(a.n)
     elif a.etape == "classer":
-        etape_classer(a.limite, a.contrat, a.refaire)
+        etape_classer(a.limite, a.contrat, a.refaire, a.echantillon)
     elif a.etape == "scorer":
         etape_scorer()
     elif a.etape == "tout":
